@@ -185,6 +185,10 @@ def fetch_problems(min_rating: int, max_rating: int) -> list[dict]:
         if rating is None:
             continue
         if min_rating <= rating <= max_rating:
+            tags = p.get("tags", [])
+            # Filter out special/interactive problems to ensure standard languages/compilers are available
+            if "special" in tags or "interactive" in tags:
+                continue
             contest_id = p.get("contestId")
             index = p.get("index", "")
             name = p.get("name", "")
