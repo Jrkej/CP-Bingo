@@ -8,10 +8,11 @@
 
 export default function Cell({ cell }) {
   const isSolved = !!cell.solved_by
-  const isTeamA = cell.team === 'A'
-  const isTeamB = cell.team === 'B'
+  const isConquered = !!cell.conqueror
+  const isTeamA = cell.conqueror === 'A'
+  const isTeamB = cell.conqueror === 'B'
 
-  const bgStyle = isSolved
+  const bgStyle = isConquered
     ? {
         background: isTeamA
           ? 'linear-gradient(135deg, #4f46e5 0%, #6366f1 100%)'
@@ -23,15 +24,15 @@ export default function Cell({ cell }) {
       }
     : {}
 
-  const badgeStyle = isSolved
+  const badgeStyle = isConquered
     ? { background: 'rgba(255, 255, 255, 0.2)', color: '#fff' }
     : {}
 
-  const nameStyle = isSolved
+  const nameStyle = isConquered
     ? { color: '#ffffff', fontWeight: '600' }
     : {}
 
-  const problemIdStyle = isSolved
+  const problemIdStyle = isConquered
     ? { color: 'rgba(255, 255, 255, 0.7)' }
     : {}
 
@@ -46,7 +47,7 @@ export default function Cell({ cell }) {
       rel="noopener noreferrer"
       style={{ ...styles.cell, ...bgStyle }}
       className="glow-hover"
-      title={`${cell.problem_id}: ${cell.problem_name}${isSolved ? ` — solved by ${cell.solved_by}` : ''}`}
+      title={`${cell.problem_id}: ${cell.problem_name}${cell.conqueror ? ` (Conquered by Team ${cell.conqueror})` : ''}${isSolved ? ` — solved by ${cell.solved_by}` : ''}`}
     >
       {/* Rating badge */}
       <span style={{ ...styles.ratingBadge, ...badgeStyle }}>{cell.rating}</span>

@@ -145,10 +145,10 @@ def check_bingo(
 ) -> bool:
     """
     Check if the given team has completed a bingo line.
-    A line = all N cells in a row/column/diagonal solved by the same team.
+    A line = all N cells in a row/column/diagonal conquered by the same team.
 
-    We build the grid from the *most recent* cell at each (row, col),
-    since solved cells are replaced with new rows at the same position.
+    We build the grid from the *most recent* cell at each (row, col) and find
+    their conqueror by looking back at the solve history for each position.
     """
     # Get all cells for this session
     all_cells = (
@@ -158,19 +158,18 @@ def check_bingo(
         .all()
     )
 
-    # Build grid: most recent cell at each (row, col)
-    grid: dict[tuple[int, int], BoardCell] = {}
+    # Group cells by position to preserve history order (newest to oldest)
+    pos_history: dict[tuple[int, int], list[BoardCell]] = {}
     for cell in all_cells:
-        key = (cell.row, cell.col)
-        if key not in grid:
-            grid[key] = cell
+        pos_history.setdefault((cell.row, cell.col), []).append(cell)
 
     n = card_size
 
     def team_at(r: int, c: int) -> str | None:
-        cell = grid.get((r, c))
-        if cell and cell.team == team:
-            return team
+        cells = pos_history.get((r, c), [])
+        for cell in cells:
+            if cell.solved_by is not None:
+                return cell.team
         return None
 
     # Check rows
@@ -197,7 +196,7 @@ def check_bingo(
 def get_board_cells(session_id: str, db: Session) -> list[BoardCell]:
     """
     Get the current board state — the most recent (active) cell
-    at each (row, col) position.
+    at each (row, col) position, with the conqueror field populated.
     """
     all_cells = (
         db.query(BoardCell)
@@ -206,14 +205,26 @@ def get_board_cells(session_id: str, db: Session) -> list[BoardCell]:
         .all()
     )
 
-    # Most recent cell per position
-    grid: dict[tuple[int, int], BoardCell] = {}
+    # Group cells by position to find active cell and conqueror
+    pos_history: dict[tuple[int, int], list[BoardCell]] = {}
     for cell in all_cells:
-        key = (cell.row, cell.col)
-        if key not in grid:
-            grid[key] = cell
+        pos_history.setdefault((cell.row, cell.col), []).append(cell)
 
-    return list(grid.values())
+    active_cells = []
+    for pos, cells in pos_history.items():
+        active_cell = cells[0]
+        
+        # Find the conqueror: team of the most recently solved cell at this position
+        conqueror = None
+        for cell in cells:
+            if cell.solved_by is not None:
+                conqueror = cell.team
+                break
+        
+        active_cell.conqueror = conqueror
+        active_cells.append(active_cell)
+
+    return active_cells
 
 
 def get_scores(session_id: str, db: Session) -> dict:

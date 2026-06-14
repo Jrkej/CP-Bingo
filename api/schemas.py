@@ -64,6 +64,7 @@ class CellResponse(BaseModel):
     team: Optional[str] = None
     solved_at: Optional[int] = None
     placed_at: int
+    conqueror: Optional[str] = None
 
 
 class BoardResponse(BaseModel):

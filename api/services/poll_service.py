@@ -190,4 +190,5 @@ def _cell_to_dict(cell) -> dict:
         "team": cell.team,
         "solved_at": cell.solved_at,
         "placed_at": cell.placed_at,
+        "conqueror": getattr(cell, "conqueror", None),
     }

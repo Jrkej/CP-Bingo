@@ -9,9 +9,8 @@ Tables:
 """
 
 from sqlalchemy import (
-    Column, Integer, BigInteger, Text, Boolean, ForeignKey, Index
+    Column, Integer, BigInteger, Text, Boolean, ForeignKey, Index, JSON
 )
-from sqlalchemy.dialects.postgresql import JSONB
 from api.db import Base
 
 
@@ -20,8 +19,8 @@ class GameSession(Base):
     __tablename__ = "sessions"
 
     id = Column(Text, primary_key=True)                    # UUID v4
-    team_a = Column(JSONB, nullable=False)                 # ["handle1", "handle2"]
-    team_b = Column(JSONB, nullable=False)
+    team_a = Column(JSON, nullable=False)                 # ["handle1", "handle2"]
+    team_b = Column(JSON, nullable=False)
     rating = Column(Integer, nullable=False)                # starting rating x
     card_size = Column(Integer, nullable=False)             # 3, 4, or 5
     duration = Column(Integer, nullable=False)              # seconds

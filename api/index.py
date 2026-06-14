@@ -152,6 +152,7 @@ def build_session(session_id: str, db: Session = Depends(get_db)):
                 problem_name=c.problem_name, rating=c.rating,
                 solved_by=c.solved_by, team=c.team,
                 solved_at=c.solved_at, placed_at=c.placed_at,
+                conqueror=getattr(c, "conqueror", None),
             )
             for c in cells
         ]
@@ -218,6 +219,7 @@ def get_board(session_id: str, db: Session = Depends(get_db)):
             problem_name=c.problem_name, rating=c.rating,
             solved_by=c.solved_by, team=c.team,
             solved_at=c.solved_at, placed_at=c.placed_at,
+            conqueror=getattr(c, "conqueror", None),
         )
         for c in cells
     ]
@@ -266,6 +268,7 @@ def get_result(session_id: str, db: Session = Depends(get_db)):
             problem_name=c.problem_name, rating=c.rating,
             solved_by=c.solved_by, team=c.team,
             solved_at=c.solved_at, placed_at=c.placed_at,
+            conqueror=getattr(c, "conqueror", None),
         )
         for c in cells
     ]
