@@ -103,39 +103,27 @@ def validate_handles(handles: list[str]) -> dict[str, str]:
 
 def fetch_all_submissions(
     handle: str,
-    since_ts: int = 0,
-    max_count: int = 500
+    since_ts: int = 0
 ) -> list[dict]:
     """
-    Fetch submission history for a user.
-    Stops when submissions are older than since_ts or max_count reached.
+    Fetch complete submission history for a user in a single request.
+    Stops adding submissions when they are older than since_ts.
     Returns list of submission dicts.
     """
     all_subs: list[dict] = []
-    page_size = 100
-    start = 1
 
-    while len(all_subs) < max_count:
-        time.sleep(_RATE_LIMIT_SLEEP)
-        data = cf_get("user.status", {
-            "handle": handle,
-            "from": start,
-            "count": page_size,
-        })
+    time.sleep(_RATE_LIMIT_SLEEP)
+    # Omitting 'from' and 'count' fetches all submissions for the user
+    data = cf_get("user.status", {
+        "handle": handle
+    })
 
-        results = data.get("result", [])
-        if not results:
+    results = data.get("result", [])
+
+    for sub in results:
+        if sub.get("creationTimeSeconds", 0) < since_ts:
             break
-
-        for sub in results:
-            if sub.get("creationTimeSeconds", 0) < since_ts:
-                return all_subs
-            all_subs.append(sub)
-
-        if len(results) < page_size:
-            break  # no more pages
-
-        start += page_size
+        all_subs.append(sub)
 
     return all_subs
 
@@ -149,7 +137,7 @@ def build_exclusion_set(handles: list[str]) -> set[str]:
 
     for handle in handles:
         try:
-            subs = fetch_all_submissions(handle, since_ts=0, max_count=500)
+            subs = fetch_all_submissions(handle, since_ts=0)
             for sub in subs:
                 problem = sub.get("problem", {})
                 contest_id = problem.get("contestId")

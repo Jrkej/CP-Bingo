@@ -104,6 +104,27 @@ def mark_solved(
         )
         return None
 
+    # Check if the team is already the conqueror for this position
+    # (i.e. the most recently solved cell at this row/col was by the same team)
+    history = (
+        db.query(BoardCell)
+        .filter_by(session_id=session_id, row=cell.row, col=cell.col)
+        .order_by(BoardCell.id.desc())
+        .all()
+    )
+    current_conqueror = None
+    for h_cell in history:
+        if h_cell.solved_by is not None:
+            current_conqueror = h_cell.team
+            break
+            
+    if current_conqueror == team:
+        logger.info(
+            f"Rejected solve for {problem_id} by {handle}: "
+            f"team {team} is already the conqueror at ({cell.row},{cell.col})"
+        )
+        return None
+
     # Mark the cell as solved
     cell.solved_by = handle
     cell.team = team
